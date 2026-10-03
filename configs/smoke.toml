@@ -1,0 +1,14 @@
+# A model of about one million parameters: proves the pipeline in minutes on a laptop. It will not write good code.
+[model]
+layers = 4
+heads = 4
+width = 128
+context = 128
+
+[train]
+batch = 32
+steps = 600
+lr = 1e-3
+warmup = 50
+eval_every = 100
+eval_batches = 10

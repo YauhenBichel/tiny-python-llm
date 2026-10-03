@@ -1,0 +1,14 @@
+# About 14 million parameters with a vocabulary of 8,192: the first real model.
+[model]
+layers = 6
+heads = 6
+width = 384
+context = 512
+
+[train]
+batch = 32
+steps = 20000
+lr = 6e-4
+warmup = 500
+eval_every = 500
+eval_batches = 20
