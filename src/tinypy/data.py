@@ -26,7 +26,7 @@ def stdlib() -> Path:
 def python_files(root: Path, max_bytes: int = 200_000) -> Iterator[Path]:
     """Every .py file under root that is worth learning from: not huge, not generated data tables."""
     for path in sorted(root.rglob("*.py")):
-        if SKIP_DIRS & set(path.parts):
+        if SKIP_DIRS & set(path.relative_to(root).parts):   # below root only: a root may itself be site-packages
             continue
         try:
             if 0 < path.stat().st_size <= max_bytes:

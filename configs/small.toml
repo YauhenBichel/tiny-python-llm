@@ -1,4 +1,6 @@
 # About 14 million parameters with a vocabulary of 8,192: the first real model.
+# Sized for the standard library plus the project's site-packages (31.5M training tokens):
+# 8,000 steps x 32 x 512 = 131M tokens, about four passes over the data.
 [model]
 layers = 6
 heads = 6
@@ -7,7 +9,7 @@ context = 512
 
 [train]
 batch = 32
-steps = 20000
+steps = 8000
 lr = 6e-4
 warmup = 500
 eval_every = 500
