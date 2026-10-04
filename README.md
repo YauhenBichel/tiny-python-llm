@@ -3,7 +3,8 @@
 A very small language model for Python code, trained from scratch: its own tokenizer, a GPT-style model of
 1 to 30 million parameters, and an evaluation that fits a model of this size.
 
-Status: the pipeline works end to end and is tested. The first real training run has not been done yet.
+Status: the pipeline works end to end and is tested. The first real run (`small`, 14M parameters) trains on
+yserver on the standard library plus the project's site-packages: 6,473 files, 31.5M training tokens.
 
 ## Steps
 
@@ -14,6 +15,17 @@ uv run tinypy tokenizer --data data --vocab 8192  # train the tokenizer, encode 
 uv run tinypy train --config configs/small.toml --data data --run runs/small
 uv run tinypy sample --run runs/small --data data --prompt "def add(a, b):\n"
 uv run tinypy eval --run runs/small --data data
+```
+
+A bigger corpus: give several roots, e.g. the standard library and a site-packages directory
+(`--root "$(python -c 'import sysconfig;print(sysconfig.get_paths()["stdlib"])')" --root .venv/lib/python3.12/site-packages`).
+
+On yserver the GPU is shared through `gpu-lease`; the ROCm torch of `~/ace-step/.venv` runs it as is
+(the lease's memory cap also counts GPU memory, so 8 GiB is too little for `small`; 16 GiB works):
+
+```bash
+gpu-lease run tiny-python-llm --memory 16 --no-evict -- env PYTHONPATH=src ~/ace-step/.venv/bin/python \
+  -m tinypy.cli train --config configs/small.toml --data data/py2 --run runs/small
 ```
 
 Training can be stopped at any time and started again with the same command: it continues from its last

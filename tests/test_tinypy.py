@@ -64,6 +64,14 @@ def test_no_file_is_in_both_splits_and_the_split_is_stable(corpus: Path) -> None
     assert [data.is_validation(root / f"{n}.py", root) for n in names] == [True] * len(names)
 
 
+def test_a_root_inside_site_packages_is_read_but_dirs_below_it_are_skipped(tmp_path: Path) -> None:
+    root = tmp_path / "lib" / "site-packages"
+    (root / "pkg" / "__pycache__").mkdir(parents=True)
+    (root / "pkg" / "mod.py").write_text(CODE)
+    (root / "pkg" / "__pycache__" / "junk.py").write_text("x = 1\n")
+    assert [p.name for p in data.python_files(root)] == ["mod.py"]
+
+
 def test_the_tokenizer_gives_code_back_exactly(corpus: Path) -> None:
     t = tok.load(corpus / "tokenizer.json")
     for text in (CODE, "x = {'a': [1, 2]}\n\tif x:\n\t\tpass  # tabs\n", "naïve = 'ключ'\n"):
