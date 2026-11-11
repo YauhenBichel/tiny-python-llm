@@ -146,3 +146,10 @@ def test_the_command_line_end_to_end(corpus: Path, tmp_path: Path, capsys: pytes
     names = {m.group(1) for m in map(YEXP_METRIC.match, out.err.splitlines()) if m and m.group(3) == "150"}
     assert names == {"val_loss", "perplexity", "parse_rate"}
     assert result["functions"] >= 1 and 0 <= result["syntax_valid"] <= 1 and result["perplexity"] < 400 and result["step"] == 150
+
+
+def test_eval_prompts_come_from_val_text_not_from_paths(corpus: Path) -> None:
+    """A corpus copied to another machine: val_files.txt names paths that do not exist there."""
+    (corpus / "val_files.txt").write_text("/nowhere/a.py\n")
+    heads = evaluate.prompts(corpus / "val.txt", 5)
+    assert heads and all(h.startswith("def ") and h.endswith(":\n") for h in heads)
