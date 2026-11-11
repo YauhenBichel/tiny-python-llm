@@ -18,20 +18,24 @@ import numpy as np
 import torch
 from tokenizers import Tokenizer
 
+from .data import END
 from .model import GPT
 from .train import TrainConfig, val_loss
 
 
-def prompts(val_files: Path, limit: int) -> list[str]:
-    """`def name(args):` lines of top-level functions in validation files, each ending with a newline."""
+def prompts(val_text: Path, limit: int) -> list[str]:
+    """`def name(args):` lines of top-level functions in the validation files, each ending with a newline.
+
+    Read from val.txt itself (files joined by END), not from the paths in val_files.txt: those are the paths on the
+    machine that built the corpus, and a corpus copied to another machine would otherwise yield no prompts at all.
+    """
     out: list[str] = []
-    for line in val_files.read_text().splitlines():
+    for source in val_text.read_text(encoding="utf-8").split(END):
         try:
-            source = Path(line).read_text(encoding="utf-8")
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 tree = ast.parse(source)
-        except (OSError, SyntaxError, ValueError, UnicodeDecodeError):
+        except (SyntaxError, ValueError, RecursionError):
             continue
         lines = source.splitlines()
         for node in tree.body:
@@ -85,7 +89,9 @@ def syntax_validity(model: GPT, tok: Tokenizer, heads: list[str], dev: str, max_
 def evaluate(model: GPT, tok: Tokenizer, data_dir: Path, dev: str, functions: int = 200) -> dict:
     val = np.memmap(data_dir / "val.bin", dtype=np.uint16, mode="r")
     loss = val_loss(model, val, TrainConfig(batch=32, eval_batches=50), dev)
-    heads = prompts(data_dir / "val_files.txt", functions)
+    heads = prompts(data_dir / "val.txt", functions)
+    if not heads:                               # a rate over no functions is not 0, it is no measurement
+        raise SystemExit(f"tinypy eval: no top-level `def` found in {data_dir / 'val.txt'}")
     rate, samples = syntax_validity(model, tok, heads, dev)
     return {"val_loss": round(loss, 4), "perplexity": round(math.exp(loss), 2), "functions": len(heads),
             "syntax_valid": round(rate, 3), "samples": samples}
