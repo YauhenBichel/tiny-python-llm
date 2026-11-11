@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -125,15 +126,23 @@ def test_a_function_body_is_cut_and_judged() -> None:
         assert not evaluate.parses(bad)
 
 
+# The pattern `yexp` (runbook/tools/yexp) matches; the lines must stay in this shape for MLflow to see them.
+YEXP_METRIC = re.compile(r"^yexp:metric\s+(\S+)\s+([-+0-9.eE]+|nan|inf)(?:\s+(\d+))?\s*$")
+
+
 def test_the_command_line_end_to_end(corpus: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     cfg = tmp_path / "c.toml"
     cfg.write_text("[model]\nlayers = 2\nheads = 2\nwidth = 64\ncontext = 64\n[train]\nbatch = 16\nsteps = 150\nlr = 3e-3\nwarmup = 10\n"
                    "eval_every = 75\neval_batches = 4\n")
     run = tmp_path / "run"
     assert cli.main(["train", "--config", str(cfg), "--data", str(corpus), "--run", str(run), "--device", "cpu"]) == 0
-    capsys.readouterr()
+    metrics = [m.groups() for m in map(YEXP_METRIC.match, capsys.readouterr().err.splitlines()) if m]
+    assert {(n, s) for n, _, s in metrics} == {(n, s) for n in ("val_loss", "train_loss", "tokens_per_s") for s in ("75", "150")}
     assert cli.main(["sample", "--run", str(run), "--data", str(corpus), "--prompt", "def add_1(a, b):\\n", "--tokens", "20"]) == 0
     assert capsys.readouterr().out.startswith("def add_1(a, b):\n")
     assert cli.main(["eval", "--run", str(run), "--data", str(corpus), "--functions", "10"]) == 0
-    result = json.loads(capsys.readouterr().out)
+    out = capsys.readouterr()
+    result = json.loads(out.out)                                   # stdout stays plain JSON
+    names = {m.group(1) for m in map(YEXP_METRIC.match, out.err.splitlines()) if m and m.group(3) == "150"}
+    assert names == {"val_loss", "perplexity", "parse_rate"}
     assert result["functions"] >= 1 and 0 <= result["syntax_valid"] <= 1 and result["perplexity"] < 400 and result["step"] == 150
