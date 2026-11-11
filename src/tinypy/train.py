@@ -10,6 +10,7 @@ import json
 import math
 import os
 import signal
+import sys
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -78,6 +79,12 @@ def save(path: Path, model: GPT, opt: torch.optim.Optimizer, step: int, best: fl
     os.replace(tmp, path)
 
 
+def metric(name: str, value: float, step: int | None = None) -> None:
+    """A `yexp:metric NAME VALUE [STEP]` line on stderr: `yexp run` logs it into the MLflow run, nothing else reads it."""
+    sys.stderr.write(f"yexp:metric {name} {value:g}" + (f" {step}" if step is not None else "") + "\n")
+    sys.stderr.flush()
+
+
 def load_model(run: Path, dev: str = "cpu") -> tuple[GPT, dict]:
     ck = torch.load(run / "ckpt.pt", map_location=dev, weights_only=True)
     model = GPT(Config(**ck["config"])).to(dev)
@@ -136,8 +143,11 @@ def train(c: Config, t: TrainConfig, data_dir: Path, run: Path, dev: str | None 
             v = val_loss(model, val_data, t, dev)
             best = min(best, v)
             save(ckpt, model, opt, step, best, t)
-            note(event="eval", step=step, train_loss=round(loss.item(), 4), val_loss=round(v, 4),
-                 tokens_per_second=int(tokens_seen / max(1e-9, time.time() - last)))
+            speed = int(tokens_seen / max(1e-9, time.time() - last))
+            note(event="eval", step=step, train_loss=round(loss.item(), 4), val_loss=round(v, 4), tokens_per_second=speed)
+            metric("val_loss", round(v, 4), step)
+            metric("train_loss", round(loss.item(), 4), step)
+            metric("tokens_per_s", speed, step)
             tokens_seen, last = 0, time.time()
         if stop["now"] or out_of_time:
             note(event="stopped", step=step)
