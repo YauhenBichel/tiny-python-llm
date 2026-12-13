@@ -20,7 +20,7 @@ from . import data as corpus
 from . import tok as tokenizer
 from .evaluate import evaluate
 from .model import Config
-from .train import TrainConfig, device, load_model, train
+from .train import TrainConfig, device, load_model, metric, train
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -80,6 +80,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     result = evaluate(model, tk, d, dev, a.functions)
     result.update(step=ck["step"], parameters=model.parameters_count())
+    for name, key in (("val_loss", "val_loss"), ("perplexity", "perplexity"), ("parse_rate", "syntax_valid")):
+        metric(name, result[key], ck["step"])
     print(json.dumps(result, indent=1))
     return 0
 
