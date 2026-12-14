@@ -48,3 +48,10 @@ A model of this size learns the shape of Python: indentation, `def`, `return`, c
 solve programming tasks. The published reference: a 12M-parameter model trained on 159 GB of Python passed
 2 % of HumanEval (the Codex paper). This project measures what a small model can show: the loss on unseen
 code, and the share of generated function bodies that parse.
+
+## License
+
+The code is under the Apache License 2.0 (see `LICENSE`). Trained weights are a separate matter: they are
+learned from the Python files they were trained on (the standard library under the PSF License, and
+whatever packages sit in the chosen site-packages, each under its own licence), and any published weights
+say which corpus they came from.
