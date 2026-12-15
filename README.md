@@ -3,8 +3,10 @@
 A very small language model for Python code, trained from scratch: its own tokenizer, a GPT-style model of
 1 to 30 million parameters, and an evaluation that fits a model of this size.
 
-Status: the pipeline works end to end and is tested. The first real run (`small`, 14M parameters) trains on
-yserver on the standard library plus the project's site-packages: 6,473 files, 31.5M training tokens.
+Status: the pipeline works end to end and is tested. The first real model, run `small-v3` (14M parameters,
+trained on yserver on the standard library plus the project's site-packages: 6,473 files, 31.5M training
+tokens), is published as [YauhenBichel/tiny-python-llm-14m](https://huggingface.co/YauhenBichel/tiny-python-llm-14m)
+and benchmarked in [docs/BENCHMARK-2026-12-15-14m.md](docs/BENCHMARK-2026-12-15-14m.md).
 
 ## Steps
 
@@ -40,14 +42,55 @@ checkpoint. Exit status 0 means all steps are done; 3 means it stopped early and
 | `src/tinypy/model.py` | the model: embeddings, N transformer blocks, tied output layer |
 | `src/tinypy/train.py` | training loop with checkpoints, a log file and a time budget |
 | `src/tinypy/evaluate.py` | validation loss, and how many generated function bodies are valid Python |
+| `src/tinypy/bench.py` | `tinypy bench`: HumanEval, MBPP, completion probes, cost and contamination, with a sandbox for generated code |
+| `src/tinypy/lm.py` | one interface over the models the benchmark compares: this project's GPT, a Hugging Face GPT-2, an n-gram |
+| `bench-results/` | benchmark results as JSON, with the command behind each number |
 | `configs/` | `smoke` (about 1M parameters), `small` (about 14M), `base` (about 29M) |
 
 ## What to expect
 
 A model of this size learns the shape of Python: indentation, `def`, `return`, common names. It does not
 solve programming tasks. The published reference: a 12M-parameter model trained on 159 GB of Python passed
-2 % of HumanEval (the Codex paper). This project measures what a small model can show: the loss on unseen
-code, and the share of generated function bodies that parse.
+2 % of HumanEval (the Codex paper).
+
+Measured for `small-v3`, against codeparrot-small (111M parameters) and a 4-gram counted on the same data
+(full results, causes and the experiments that would test them in the benchmark doc):
+
+| | small-v3 (14M) | codeparrot-small | 4-gram |
+|---|---|---|---|
+| HumanEval pass@1, greedy | 0.6 % (1/164) | 4.3 % | 0 % |
+| MBPP pass@1, greedy | 0 % | 0 % | 0 % |
+| Bits per character on held-out code | 0.496 | 0.302 | 1.197 |
+| Next token top-1: whitespace / identifiers | 93.8 % / 60.1 % | 93.7 % / 73.1 % | 79.5 % / 23.3 % |
+| Indents the line after `def` | 99.0 % | 98.8 % | 91.0 % |
+| Greedy function body parses | 38.0 % | 74.5 % | 0 % |
+| CPU tokens/s, peak memory | 520, 449 MB | 81, 3,052 MB | 4,639, 1,874 MB |
+
+- **It is good at** sub-line completion: indentation, closing strings and brackets (never with the wrong
+  bracket in 500 cases), and finishing one line of library-style code (11 % exactly right), cheaply on a CPU.
+- **It fails at** writing functions and anything longer than a few lines. Over half of its HumanEval answers
+  repeat one line, and after an MBPP task description it writes imports, because its training files start
+  that way. Size, narrow data and no instruction-style training are the likely causes; context length and
+  sampling were ruled out for these tasks.
+
+## Benchmark
+
+```bash
+uv run tinypy bench sandbox                         # check the sandbox: canonical solutions must pass
+uv run tinypy bench humaneval --models tiny,ngram --device cpu
+uv run tinypy bench mbpp --models tiny,ngram --device cpu
+uv run tinypy bench probes --models tiny,ngram --device cpu
+uv run tinypy bench cost                            # CPU and MPS
+uv run tinypy bench contam                          # overlap of the tasks with the training text
+uv run tinypy bench report                          # merge the parts into bench-results/14m.json
+```
+
+It expects `--data data/py2` (the training split), the checkpoint at `--ckpt`, and HumanEval, MBPP and
+codeparrot-small downloaded into `bench-data/<name>/` at the revisions recorded in the results JSON.
+For a smoke test, `--limit 5 --samples 2` runs a task in seconds, and `--scale 0.05` runs the probes in
+about 3 minutes on an M3 Pro. Generated programs run in a separate process with time, CPU and memory limits
+and a socket guard. On macOS a `sandbox-exec` profile also denies network access and writes outside a
+temporary folder. Elsewhere that profile is missing, so run the benchmark only in a disposable machine.
 
 ## License
 
