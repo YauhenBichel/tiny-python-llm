@@ -7,3 +7,5 @@ __pycache__/
 /data/
 uv.lock
 .DS_Store
+/bench-data/
+/bench-raw/
