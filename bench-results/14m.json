@@ -1,0 +1,678 @@
+{
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.12",
+  "torch": "2.14.1",
+  "mps": true,
+  "cpus": 11,
+  "cpu": "Apple M3 Pro",
+  "memory_bytes": "19327352832"
+ },
+ "datasets": {
+  "codeparrot-small": {
+   "repo": "codeparrot/codeparrot-small",
+   "type": "model",
+   "sha": "e7e4f5d39319551a760f07c0e1035e379617c721",
+   "license": "apache-2.0"
+  },
+  "humaneval": {
+   "repo": "openai/openai_humaneval",
+   "type": "dataset",
+   "sha": "7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544",
+   "license": [
+    "mit"
+   ]
+  },
+  "mbpp": {
+   "repo": "google-research-datasets/mbpp",
+   "type": "dataset",
+   "sha": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+   "license": [
+    "cc-by-4.0"
+   ]
+  }
+ },
+ "seed": 1234,
+ "checkpoint": {
+  "path": "/Users/yauhenbichel/DevBox/Research/tiny-python-llm-hf-small-v3/up/ckpt.pt",
+  "bytes": 167833581,
+  "sha256": "b9c88fed2e8ff7340d8317e2bb4f5cc0e9b10807df02ba5a9017088fffaf0b9b"
+ },
+ "train_bin_tokens": 31475935,
+ "contamination": {
+  "train": {
+   "train_chars": 99581285,
+   "min_line_chars": 20,
+   "humaneval": {
+    "problems": 164,
+    "function_name_defined_in_train": 27,
+    "names": [
+     "add",
+     "closest_integer",
+     "common",
+     "compare",
+     "concatenate",
+     "derivative",
+     "digits",
+     "encode",
+     "f",
+     "factorize",
+     "generate_integers",
+     "get_row",
+     "histogram",
+     "intersection",
+     "is_nested",
+     "is_prime",
+     "maximum",
+     "median",
+     "multiply",
+     "remove_duplicates",
+     "search",
+     "simplify",
+     "solve",
+     "tri",
+     "unique"
+    ],
+    "solution_lines": 387,
+    "solution_lines_found_verbatim": 12,
+    "problems_with_half_or_more_solution_lines_in_train": [
+     "HumanEval/3",
+     "HumanEval/24",
+     "HumanEval/40",
+     "HumanEval/43",
+     "HumanEval/96",
+     "HumanEval/139",
+     "HumanEval/150"
+    ]
+   },
+   "mbpp": {
+    "problems": 257,
+    "function_name_defined_in_train": 23,
+    "names": [
+     "bitwise_xor",
+     "check",
+     "check_element",
+     "check_type",
+     "check_value",
+     "convert",
+     "count",
+     "divisor",
+     "find",
+     "flatten_list",
+     "frequency",
+     "intersection_array",
+     "is_lower",
+     "maximum",
+     "minimum",
+     "next_power_of_2",
+     "power",
+     "push",
+     "search",
+     "sequence",
+     "sum",
+     "test_duplicate",
+     "validate"
+    ],
+    "solution_lines": 689,
+    "solution_lines_found_verbatim": 25,
+    "problems_with_half_or_more_solution_lines_in_train": [
+     229,
+     253,
+     301,
+     446
+    ]
+   }
+  }
+ },
+ "cost": {
+  "codeparrot": {
+   "cpu": {
+    "load_seconds": 0.15,
+    "device": "cpu",
+    "prompt_tokens": 256,
+    "new_tokens": 128,
+    "repeats": 3,
+    "first_token_ms": 84.2,
+    "tokens_per_s_cached": 80.8,
+    "tokens_per_s_uncached": 9.5,
+    "parameters": 111008256,
+    "weights_fp32_bytes": 444033024,
+    "peak_rss_mb": 3051.7
+   },
+   "mps": {
+    "load_seconds": 0.23,
+    "device": "mps",
+    "prompt_tokens": 256,
+    "new_tokens": 128,
+    "repeats": 3,
+    "first_token_ms": 23.72,
+    "tokens_per_s_cached": 183.1,
+    "tokens_per_s_uncached": 35.6,
+    "parameters": 111008256,
+    "weights_fp32_bytes": 444033024,
+    "peak_rss_mb": 1332.9
+   }
+  },
+  "ngram": {
+   "cpu": {
+    "load_seconds": 6.56,
+    "device": "cpu",
+    "tokens_per_s_cached": 4639.3,
+    "train_tokens": 31475935,
+    "table_bytes": 251927552,
+    "peak_rss_mb": 1874.0
+   }
+  },
+  "tiny": {
+   "cpu": {
+    "load_seconds": 0.42,
+    "device": "cpu",
+    "prompt_tokens": 256,
+    "new_tokens": 128,
+    "repeats": 3,
+    "first_token_ms": 12.19,
+    "tokens_per_s_cached": 519.9,
+    "tokens_per_s_uncached": 62.0,
+    "parameters": 13980672,
+    "weights_fp32_bytes": 55922688,
+    "peak_rss_mb": 448.9
+   },
+   "mps": {
+    "load_seconds": 0.49,
+    "device": "mps",
+    "prompt_tokens": 256,
+    "new_tokens": 128,
+    "repeats": 3,
+    "first_token_ms": 4.65,
+    "tokens_per_s_cached": 613.2,
+    "tokens_per_s_uncached": 223.7,
+    "parameters": 13980672,
+    "weights_fp32_bytes": 55922688,
+    "peak_rss_mb": 577.1
+   }
+  }
+ },
+ "humaneval": {
+  "4-gram (stupid backoff)": {
+   "problems": 164,
+   "pass@1_greedy": 0.0,
+   "solved_greedy": [],
+   "prompts_truncated": 0,
+   "prompt_tokens_kept": 3840,
+   "max_new": 256,
+   "seed": 1234,
+   "greedy_status": {
+    "failed": 164
+   },
+   "greedy_parses": 0.0,
+   "seconds": 6.3
+  },
+  "codeparrot-small": {
+   "problems": 164,
+   "pass@1_greedy": 0.042682926829268296,
+   "solved_greedy": [
+    "HumanEval/7",
+    "HumanEval/23",
+    "HumanEval/28",
+    "HumanEval/29",
+    "HumanEval/35",
+    "HumanEval/53",
+    "HumanEval/58"
+   ],
+   "prompts_truncated": 0,
+   "prompt_tokens_kept": 768,
+   "max_new": 256,
+   "seed": 1234,
+   "greedy_status": {
+    "failed": 157,
+    "passed": 7
+   },
+   "greedy_parses": 0.725609756097561,
+   "seconds": 1827.4,
+   "n": 20,
+   "temperature": 0.8,
+   "top_p": 0.95,
+   "pass@10": 0.05557431977521836,
+   "pass@1_sampled": 0.0225609756097561,
+   "solved_any_sample": [
+    "HumanEval/7",
+    "HumanEval/12",
+    "HumanEval/23",
+    "HumanEval/26",
+    "HumanEval/28",
+    "HumanEval/29",
+    "HumanEval/34",
+    "HumanEval/35",
+    "HumanEval/42",
+    "HumanEval/53",
+    "HumanEval/58"
+   ]
+  },
+  "tiny-python-llm-14m": {
+   "problems": 164,
+   "pass@1_greedy": 0.006097560975609756,
+   "solved_greedy": [
+    "HumanEval/23"
+   ],
+   "prompts_truncated": 1,
+   "prompt_tokens_kept": 384,
+   "max_new": 256,
+   "seed": 1234,
+   "greedy_status": {
+    "failed": 163,
+    "passed": 1
+   },
+   "greedy_parses": 0.524390243902439,
+   "seconds": 1041.3,
+   "n": 20,
+   "temperature": 0.8,
+   "top_p": 0.95,
+   "pass@10": 0.006097527972291999,
+   "pass@1_sampled": 0.003048780487804878,
+   "solved_any_sample": [
+    "HumanEval/23"
+   ]
+  }
+ },
+ "degeneration": {
+  "humaneval": {
+   "4-gram (stupid backoff)": {
+    "problems": 164,
+    "greedy_repeats_a_line_3x": 0.0
+   },
+   "codeparrot-small": {
+    "problems": 164,
+    "greedy_repeats_a_line_3x": 0.16463414634146342
+   },
+   "tiny-python-llm-14m": {
+    "problems": 164,
+    "greedy_repeats_a_line_3x": 0.5426829268292683
+   }
+  },
+  "mbpp": {
+   "4-gram (stupid backoff)": {
+    "problems": 257,
+    "greedy_repeats_a_line_3x": 0.0
+   },
+   "codeparrot-small": {
+    "problems": 257,
+    "greedy_repeats_a_line_3x": 0.7937743190661478
+   },
+   "tiny-python-llm-14m": {
+    "problems": 257,
+    "greedy_repeats_a_line_3x": 0.8988326848249028
+   }
+  }
+ },
+ "mbpp": {
+  "4-gram (stupid backoff)": {
+   "problems": 257,
+   "pass@1_greedy": 0.0,
+   "solved_greedy": [],
+   "prompts_truncated": 0,
+   "prompt_tokens_kept": 3840,
+   "max_new": 256,
+   "seed": 1234,
+   "greedy_status": {
+    "failed": 257
+   },
+   "greedy_parses": 0.0,
+   "seconds": 10.2
+  },
+  "codeparrot-small": {
+   "problems": 257,
+   "pass@1_greedy": 0.0,
+   "solved_greedy": [],
+   "prompts_truncated": 0,
+   "prompt_tokens_kept": 768,
+   "max_new": 256,
+   "seed": 1234,
+   "greedy_status": {
+    "failed": 257
+   },
+   "greedy_parses": 0.2840466926070039,
+   "seconds": 3155.6,
+   "n": 20,
+   "temperature": 0.8,
+   "top_p": 0.95,
+   "pass@10": 0.016588163014540244,
+   "pass@1_sampled": 0.0017509727626459155,
+   "solved_any_sample": [
+    113,
+    118,
+    138,
+    142,
+    242,
+    257,
+    269,
+    406
+   ]
+  },
+  "tiny-python-llm-14m": {
+   "problems": 257,
+   "pass@1_greedy": 0.0,
+   "solved_greedy": [],
+   "prompts_truncated": 0,
+   "prompt_tokens_kept": 384,
+   "max_new": 256,
+   "seed": 1234,
+   "greedy_status": {
+    "failed": 257
+   },
+   "greedy_parses": 0.20622568093385213,
+   "seconds": 1611.9,
+   "n": 20,
+   "temperature": 0.8,
+   "top_p": 0.95,
+   "pass@10": 0.0,
+   "pass@1_sampled": 0.0,
+   "solved_any_sample": []
+  }
+ },
+ "probes": {
+  "4-gram (stupid backoff)": {
+   "next_token": {
+    "files": 12,
+    "tokens": 102245,
+    "chars": 302065,
+    "nll_per_token": 2.451492941583182,
+    "bits_per_char": 1.1971452825473963,
+    "by_kind": {
+     "all": {
+      "n": 102245,
+      "top1": 0.528260550638173,
+      "top5": 0.7372878869382365
+     },
+     "identifier": {
+      "n": 14720,
+      "top1": 0.23342391304347826,
+      "top5": 0.42282608695652174
+     },
+     "keyword": {
+      "n": 2525,
+      "top1": 0.33940594059405943,
+      "top5": 0.638019801980198
+     },
+     "number": {
+      "n": 10358,
+      "top1": 0.5257771770612087,
+      "top5": 0.7546823711141147
+     },
+     "operator": {
+      "n": 10789,
+      "top1": 0.42886273055890256,
+      "top5": 0.7860784131986283
+     },
+     "string_comment": {
+      "n": 44399,
+      "top1": 0.5444041532466948,
+      "top5": 0.736052613797608
+     },
+     "whitespace": {
+      "n": 19454,
+      "top1": 0.7954662280250848,
+      "top5": 0.954610876940475
+     }
+    },
+    "seconds": 9.1
+   },
+   "next_line": {
+    "lines": 1000,
+    "exact": 0.016,
+    "exact_ignoring_whitespace": 0.024,
+    "edit_similarity": 0.18783056260097067,
+    "seconds": 6.2
+   },
+   "indent_after_def": {
+    "cases": 500,
+    "indents": 0.91,
+    "seconds": 3.4
+   },
+   "brackets_quotes": {
+    "bracket_cases": 500,
+    "all_brackets_closed": 0.438,
+    "innermost_closed": 0.518,
+    "mismatched_closer": 0.092,
+    "string_cases": 250,
+    "string_closed": 0.348,
+    "new_tokens": 64,
+    "seconds": 19.4
+   },
+   "parse_greedy": {
+    "heads": 200,
+    "parse_rate_greedy": 0.0,
+    "seconds": 2.5
+   },
+   "identifiers": {
+    "repeated": {
+     "cases": 1000,
+     "top1": 0.198,
+     "top5": 0.374,
+     "greedy_whole_name": 0.145
+    },
+    "first_occurrence": {
+     "cases": 500,
+     "top1": 0.18,
+     "top5": 0.366,
+     "greedy_whole_name": 0.124
+    },
+    "seconds": 11.5
+   }
+  },
+  "codeparrot-small": {
+   "next_token": {
+    "files": 12,
+    "tokens": 86212,
+    "chars": 302065,
+    "nll_per_token": 0.7337854378122438,
+    "bits_per_char": 0.3021418897114813,
+    "by_kind": {
+     "all": {
+      "n": 86212,
+      "top1": 0.8302092516123045,
+      "top5": 0.9317032431680045
+     },
+     "identifier": {
+      "n": 13107,
+      "top1": 0.7310597390707255,
+      "top5": 0.8780804150453956
+     },
+     "keyword": {
+      "n": 2523,
+      "top1": 0.6591359492667459,
+      "top5": 0.9453032104637337
+     },
+     "number": {
+      "n": 9689,
+      "top1": 0.889152647332026,
+      "top5": 0.9583032304675405
+     },
+     "operator": {
+      "n": 10609,
+      "top1": 0.8711471392214157,
+      "top5": 0.9791686304081441
+     },
+     "string_comment": {
+      "n": 37699,
+      "top1": 0.8138412159473726,
+      "top5": 0.9088304729568424
+     },
+     "whitespace": {
+      "n": 12585,
+      "top1": 0.9369090186730235,
+      "top5": 0.9928486293206198
+     }
+    },
+    "seconds": 172.2
+   },
+   "next_line": {
+    "lines": 1000,
+    "exact": 0.164,
+    "exact_ignoring_whitespace": 0.166,
+    "edit_similarity": 0.47071673170553524,
+    "seconds": 120.1
+   },
+   "indent_after_def": {
+    "cases": 500,
+    "indents": 0.988,
+    "seconds": 39.3
+   },
+   "brackets_quotes": {
+    "bracket_cases": 500,
+    "all_brackets_closed": 0.776,
+    "innermost_closed": 0.816,
+    "mismatched_closer": 0.006,
+    "string_cases": 250,
+    "string_closed": 0.988,
+    "new_tokens": 64,
+    "seconds": 324.6
+   },
+   "parse_greedy": {
+    "heads": 200,
+    "parse_rate_greedy": 0.745,
+    "seconds": 584.5
+   },
+   "identifiers": {
+    "repeated": {
+     "cases": 1000,
+     "top1": 0.677,
+     "top5": 0.854,
+     "greedy_whole_name": 0.636
+    },
+    "first_occurrence": {
+     "cases": 500,
+     "top1": 0.338,
+     "top5": 0.564,
+     "greedy_whole_name": 0.214
+    },
+    "seconds": 236.9
+   }
+  },
+  "tiny-python-llm-14m": {
+   "next_token": {
+    "files": 12,
+    "tokens": 102245,
+    "chars": 302065,
+    "nll_per_token": 1.0148259561642974,
+    "bits_per_char": 0.4955731609180799,
+    "by_kind": {
+     "all": {
+      "n": 102245,
+      "top1": 0.7841459240060639,
+      "top5": 0.8996234534696074
+     },
+     "identifier": {
+      "n": 14720,
+      "top1": 0.6012907608695652,
+      "top5": 0.7705163043478261
+     },
+     "keyword": {
+      "n": 2525,
+      "top1": 0.5631683168316831,
+      "top5": 0.8922772277227723
+     },
+     "number": {
+      "n": 10358,
+      "top1": 0.864742228229388,
+      "top5": 0.9603205251979147
+     },
+     "operator": {
+      "n": 10789,
+      "top1": 0.7956251737881175,
+      "top5": 0.9534711280007415
+     },
+     "string_comment": {
+      "n": 44399,
+      "top1": 0.7684632536768846,
+      "top5": 0.875177368859659
+     },
+     "whitespace": {
+      "n": 19454,
+      "top1": 0.9376991878276961,
+      "top5": 0.9918782769610363
+     }
+    },
+    "seconds": 11.7
+   },
+   "next_line": {
+    "lines": 1000,
+    "exact": 0.11,
+    "exact_ignoring_whitespace": 0.11,
+    "edit_similarity": 0.43323825572833763,
+    "seconds": 55.7
+   },
+   "indent_after_def": {
+    "cases": 500,
+    "indents": 0.99,
+    "seconds": 24.0
+   },
+   "brackets_quotes": {
+    "bracket_cases": 500,
+    "all_brackets_closed": 0.634,
+    "innermost_closed": 0.698,
+    "mismatched_closer": 0.0,
+    "string_cases": 250,
+    "string_closed": 0.94,
+    "new_tokens": 64,
+    "seconds": 166.9
+   },
+   "parse_greedy": {
+    "heads": 200,
+    "parse_rate_greedy": 0.38,
+    "seconds": 44.1
+   },
+   "identifiers": {
+    "repeated": {
+     "cases": 1000,
+     "top1": 0.556,
+     "top5": 0.773,
+     "greedy_whole_name": 0.487
+    },
+    "first_occurrence": {
+     "cases": 500,
+     "top1": 0.274,
+     "top5": 0.524,
+     "greedy_whole_name": 0.16
+    },
+    "seconds": 125.3
+   },
+   "syntax_validity_recheck": {
+    "heads": 200,
+    "syntax_valid": 0.475,
+    "temperature": 0.6,
+    "top_k": 40,
+    "max_new": 96,
+    "seed": 0
+   }
+  }
+ },
+ "sandbox": {
+  "humaneval": {
+   "problems": 164,
+   "canonical_passed": 164,
+   "canonical_failed": []
+  },
+  "mbpp": {
+   "problems": 257,
+   "canonical_passed": 257,
+   "canonical_failed": []
+  }
+ },
+ "commands": {
+  "contamination/train": "tinypy bench contam",
+  "cost/codeparrot": "tinypy bench cost --models tiny,codeparrot,ngram",
+  "cost/ngram": "tinypy bench cost --models tiny,codeparrot,ngram",
+  "cost/tiny": "tinypy bench cost --models tiny,codeparrot,ngram",
+  "humaneval/4-gram (stupid backoff)": "tinypy bench humaneval --models tiny,ngram --device cpu",
+  "humaneval/codeparrot-small": "tinypy bench humaneval --models codeparrot --device mps",
+  "humaneval/tiny-python-llm-14m": "tinypy bench humaneval --models tiny,ngram --device cpu",
+  "mbpp/4-gram (stupid backoff)": "tinypy bench mbpp --models tiny,ngram --device cpu",
+  "mbpp/codeparrot-small": "tinypy bench mbpp --models codeparrot --device mps",
+  "mbpp/tiny-python-llm-14m": "tinypy bench mbpp --models tiny,ngram --device cpu",
+  "probes/4-gram (stupid backoff)": "tinypy bench probes --models tiny,ngram --device cpu ; then tinypy bench probes --models tiny,ngram --device cpu --only next_token",
+  "probes/codeparrot-small": "tinypy bench probes --models codeparrot --device mps ; then tinypy bench probes --models codeparrot --device mps --only next_token",
+  "probes/tiny-python-llm-14m": "tinypy bench probes --models tiny,ngram --device cpu ; then tinypy bench probes --models tiny,ngram --device cpu --only next_token",
+  "sandbox/humaneval": "tinypy bench sandbox",
+  "sandbox/mbpp": "tinypy bench sandbox"
+ }
+}

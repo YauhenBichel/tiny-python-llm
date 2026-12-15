@@ -5,6 +5,7 @@
   tinypy train --config configs/small.toml --data data --run runs/small
   tinypy sample --run runs/small --data data --prompt "def add(a, b):\n"
   tinypy eval --run runs/small --data data
+  tinypy bench {sandbox,humaneval,mbpp,probes,cost,contam,report} [--models tiny,codeparrot,ngram] [--device mps]
 """
 from __future__ import annotations
 
@@ -49,7 +50,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--run", required=True)
     p.add_argument("--data", required=True)
     p.add_argument("--functions", type=int, default=200)
+    p = sub.add_parser("bench", help="benchmark the model against baselines (see tinypy.bench)")
+    from . import bench
+    bench.add_arguments(p)
     a = ap.parse_args(argv)
+    if a.cmd == "bench":
+        return bench.main(a)
     d = Path(a.data)
     if a.cmd == "data":
         counts = corpus.build([Path(r) for r in a.root] if a.root else [corpus.stdlib()], d)
