@@ -1,0 +1,9 @@
+# Only pyproject.toml, README.md, LICENSE, src/ and configs/ go into the image.
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!src/
+!configs/
+**/__pycache__
+**/*.pyc
