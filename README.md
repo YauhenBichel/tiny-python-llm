@@ -50,6 +50,21 @@ close), otherwise the run recorded in `<run>/mlflow_run_id`, so a resumed traini
 new run in `MLFLOW_EXPERIMENT_NAME` (default `tiny-python-llm`). An MLflow error is reported once and turns tracking
 off; training goes on. Without MLflow it prints `yexp:metric` lines on stderr instead, which `yexp run` logs.
 
+### In a container (CPU)
+
+The `Dockerfile` builds `tinypy-cpu`: Python 3.12 slim and uv, both pinned by digest, the CPU build of torch, this
+package with the `mlflow` extra, and the configs. It runs as the numeric non-root user 10001, and its entrypoint is
+`tinypy`, so a Kubernetes Job's `args` are the subcommand. Tag it by commit, never `latest`:
+
+```bash
+docker build -t tinypy-cpu:$(git rev-parse --short HEAD) .
+docker run --rm -v "$PWD/work:/work" tinypy-cpu:<tag> train --config configs/smoke.toml \
+  --data /work/data --run /work/runs/smoke --device cpu
+TINYPY_IMAGE=tinypy-cpu:<tag> uv run pytest tests/test_docker_cpu.py   # data, tokenizer, train, sample in the image
+```
+
+The smoke test is skipped unless `TINYPY_IMAGE` is set. `TINYPY_CONTAINER_CLI` picks docker, nerdctl or podman.
+
 ## What is in it
 
 | File | What it does |
@@ -63,6 +78,7 @@ off; training goes on. Without MLflow it prints `yexp:metric` lines on stderr in
 | `src/tinypy/bench.py` | `tinypy bench`: HumanEval, MBPP, completion probes, cost and contamination, with a sandbox for generated code |
 | `src/tinypy/lm.py` | one interface over the models the benchmark compares: this project's GPT, a Hugging Face GPT-2, an n-gram |
 | `bench-results/` | benchmark results as JSON, with the command behind each number |
+| `Dockerfile` | the `tinypy-cpu` image: CPU torch, non-root, entrypoint `tinypy` |
 | `configs/` | `smoke` (about 1M parameters), `small` (about 14M), `base` (about 29M) |
 
 ## What to expect
