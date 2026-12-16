@@ -33,6 +33,23 @@ gpu-lease run tiny-python-llm --memory 16 --no-evict -- env PYTHONPATH=src ~/ace
 Training can be stopped at any time and started again with the same command: it continues from its last
 checkpoint. Exit status 0 means all steps are done; 3 means it stopped early and should be run again.
 
+### Tracking in MLflow
+
+With `MLFLOW_TRACKING_URI` set and the `mlflow` extra installed (`uv sync --extra mlflow`, or
+`pip install mlflow-skinny`), `tinypy train` logs straight into MLflow:
+
+- parameters: the `model.*` and `train.*` settings, the parameter count and the device;
+- metrics: `train_loss`, `val_loss` and `tokens_per_s` at every evaluation, `start_step` for each (re)start,
+  `best_val_loss` at the end;
+- a dataset input `tinypy-corpus-<data dir>` whose digest is the sha256 of a manifest of `train.bin`, `val.bin`
+  and `tokenizer.json` (the manifest itself is the artifact `corpus-manifest.json`);
+- the artifacts `checkpoint/ckpt.pt` and `checkpoint/log.jsonl` when all steps are done.
+
+The run is the one named by `MLFLOW_RUN_ID` when it is set (as `yexp run` does; that run is left for its owner to
+close), otherwise the run recorded in `<run>/mlflow_run_id`, so a resumed training continues its own run, otherwise a
+new run in `MLFLOW_EXPERIMENT_NAME` (default `tiny-python-llm`). An MLflow error is reported once and turns tracking
+off; training goes on. Without MLflow it prints `yexp:metric` lines on stderr instead, which `yexp run` logs.
+
 ## What is in it
 
 | File | What it does |
@@ -41,6 +58,7 @@ checkpoint. Exit status 0 means all steps are done; 3 means it stopped early and
 | `src/tinypy/tok.py` | byte-level BPE tokenizer, trained on the training text only |
 | `src/tinypy/model.py` | the model: embeddings, N transformer blocks, tied output layer |
 | `src/tinypy/train.py` | training loop with checkpoints, a log file and a time budget |
+| `src/tinypy/tracking.py` | optional MLflow tracking of a training run: parameters, metrics, corpus manifest, checkpoint |
 | `src/tinypy/evaluate.py` | validation loss, and how many generated function bodies are valid Python |
 | `src/tinypy/bench.py` | `tinypy bench`: HumanEval, MBPP, completion probes, cost and contamination, with a sandbox for generated code |
 | `src/tinypy/lm.py` | one interface over the models the benchmark compares: this project's GPT, a Hugging Face GPT-2, an n-gram |
