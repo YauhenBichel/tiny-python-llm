@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from . import tracking
 from .model import GPT, Config
 
 
@@ -115,6 +116,11 @@ def train(c: Config, t: TrainConfig, data_dir: Path, run: Path, dev: str | None 
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, lambda *_: stop.update(now=True))
     log = open(run / "log.jsonl", "a", encoding="utf-8")   # noqa: SIM115
+    track = tracking.start(run)                            # MLflow, only when MLFLOW_TRACKING_URI is set
+    track.params({**tracking.flatten("model", c.to_dict()), **tracking.flatten("train", asdict(t)),
+                  "parameters": str(model.parameters_count()), "device": dev})
+    track.dataset(tracking.corpus_manifest(data_dir), data_dir.resolve())
+    track.metrics({"start_step": step}, step)
 
     def note(**row: object) -> None:
         log.write(json.dumps({"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **row}) + "\n")
@@ -145,14 +151,21 @@ def train(c: Config, t: TrainConfig, data_dir: Path, run: Path, dev: str | None 
             save(ckpt, model, opt, step, best, t)
             speed = int(tokens_seen / max(1e-9, time.time() - last))
             note(event="eval", step=step, train_loss=round(loss.item(), 4), val_loss=round(v, 4), tokens_per_second=speed)
-            metric("val_loss", round(v, 4), step)
-            metric("train_loss", round(loss.item(), 4), step)
-            metric("tokens_per_s", speed, step)
+            values = {"val_loss": round(v, 4), "train_loss": round(loss.item(), 4), "tokens_per_s": speed}
+            if track.on:                                   # straight into the run; the yexp:metric lines would log them twice
+                track.metrics(values, step)
+            else:
+                for name, value in values.items():
+                    metric(name, value, step)
             tokens_seen, last = 0, time.time()
         if stop["now"] or out_of_time:
             note(event="stopped", step=step)
             log.close()
+            track.end(finished=False)
             return 3
     note(event="done", step=step, best_val_loss=round(best, 4))
     log.close()
+    track.metrics({"best_val_loss": round(best, 4)}, step)
+    track.artifacts([ckpt, run / "log.jsonl"], "checkpoint")
+    track.end(finished=True)
     return 0
