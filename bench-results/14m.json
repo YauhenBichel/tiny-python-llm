@@ -34,7 +34,7 @@
  },
  "seed": 1234,
  "checkpoint": {
-  "path": "/Users/yauhenbichel/DevBox/Research/tiny-python-llm-hf-small-v3/up/ckpt.pt",
+  "path": "ckpt.pt",
   "bytes": 167833581,
   "sha256": "b9c88fed2e8ff7340d8317e2bb4f5cc0e9b10807df02ba5a9017088fffaf0b9b"
  },

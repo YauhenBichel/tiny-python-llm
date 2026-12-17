@@ -1056,7 +1056,7 @@ def _file_info(path: Path) -> dict:
     with open(path, "rb") as fh:
         for block in iter(lambda: fh.read(1 << 20), b""):
             h.update(block)
-    return {"path": str(path), "bytes": path.stat().st_size, "sha256": h.hexdigest()}
+    return {"path": path.name, "bytes": path.stat().st_size, "sha256": h.hexdigest()}
 
 
 def _cost(a, names: list[str]) -> int:
